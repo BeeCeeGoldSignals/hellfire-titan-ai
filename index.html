@@ -117,6 +117,27 @@ DEMO INTERFACE — NOT CONNECTED TO LIVE MARKETS
 </footer>
 
 <script>
+  const API_KEY = "PASTE_YOUR_TWELVE_DATA_API_KEY_HERE";
+
+const API_URL = "https://api.twelvedata.com";
+
+async function getForexPrice(symbol = "EUR/USD") {
+    try {
+        const response = await fetch(
+            `${API_URL}/price?symbol=${symbol}&apikey=${API_KEY}`
+        );
+
+        const data = await response.json();
+
+        if (data.price) {
+            return Number(data.price);
+        }
+
+        return "Price unavailable";
+    } catch (error) {
+        return "Connection error";
+    }
+}
 let running=false;
 
 function scanMarket(){

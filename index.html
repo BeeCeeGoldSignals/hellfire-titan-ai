@@ -1,1 +1,187 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HELLFIRE TITAN AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#090909;
+color:white;
+font-family:Arial,sans-serif;
+padding:18px;
+}
+header{
+text-align:center;
+padding:20px 5px;
+border-bottom:2px solid #e63918;
+}
+h1{
+color:#ff421e;
+font-size:27px;
+margin:5px;
+}
+header p{color:#aaa;font-size:12px}
+.card{
+background:#171717;
+border:1px solid #383838;
+border-radius:12px;
+padding:17px;
+margin-top:15px;
+}
+h2{font-size:16px;color:#ff572e;margin-top:0}
+.value{
+font-size:22px;
+font-weight:bold;
+color:#ff572e;
+}
+button{
+width:100%;
+padding:15px;
+margin-top:10px;
+border:0;
+border-radius:8px;
+font-weight:bold;
+font-size:15px;
+background:#e83c1d;
+color:white;
+}
+button.stop{background:#333}
+small{color:#aaa}
+.row{
+display:flex;
+justify-content:space-between;
+gap:10px;
+margin:12px 0;
+}
+.row span:last-child{color:#eee;text-align:right}
+footer{
+text-align:center;
+color:#777;
+font-size:11px;
+padding:25px 0;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🔥 HELLFIRE TITAN AI 🔥</h1>
+<p>ADVANCED FOREX SCALPING SYSTEM</p>
+</header>
+
+<div class="card">
+<h2>SYSTEM STATUS</h2>
+<div class="value" id="status">READY</div>
+<p id="message">Simulation system initialized.</p>
+</div>
+
+<div class="card">
+<h2>TRADING MODE</h2>
+<div class="value">DEMO / SIMULATION</div>
+<small>No real trades will be executed.</small>
+</div>
+
+<div class="card">
+<h2>ACCOUNT MANAGEMENT</h2>
+<div class="row">
+<span>Demo Balance</span>
+<span>$10,000.00</span>
+</div>
+<div class="row">
+<span>Risk Per Trade</span>
+<span>0.5%</span>
+</div>
+<div class="row">
+<span>Maximum Daily Loss</span>
+<span>2%</span>
+</div>
+</div>
+
+<div class="card">
+<h2>MARKET SCANNER</h2>
+<div class="row">
+<span>Market</span>
+<span>FOREX</span>
+</div>
+<div class="row">
+<span>Scanner</span>
+<span id="scanner">WAITING</span>
+</div>
+<div class="row">
+<span>Trading Signal</span>
+<span id="signal">NO SIGNAL</span>
+</div>
+<button onclick="scanMarket()">START SCANNER</button>
+</div>
+
+<div class="card">
+<h2>TRADE MANAGEMENT</h2>
+<div class="row">
+<span>Entry Price</span>
+<span id="entry">--</span>
+</div>
+<div class="row">
+<span>Stop Loss</span>
+<span id="sl">--</span>
+</div>
+<div class="row">
+<span>Take Profit</span>
+<span id="tp">--</span>
+</div>
+</div>
+
+<div class="card">
+<h2>ROBOT CONTROL</h2>
+<button onclick="startRobot()">START ROBOT</button>
+<button class="stop" onclick="stopRobot()">STOP ROBOT</button>
+</div>
+
+<div class="card">
+<h2>LIVE CLOCK</h2>
+<div class="value" id="clock">--:--:--</div>
+</div>
+
+<footer>
+HELLFIRE TITAN AI V1.0<br>
+SIMULATION ONLY • NO LIVE EXECUTION
+</footer>
+
+<script>
+let running=false;
+
+function scanMarket(){
+document.getElementById("scanner").innerText="SCANNER READY";
+document.getElementById("signal").innerText="NO LIVE SIGNAL";
+document.getElementById("message").innerText=
+"Scanner interface ready. Market feed not connected.";
+}
+
+function startRobot(){
+running=true;
+document.getElementById("status").innerText="DEMO ACTIVE";
+document.getElementById("message").innerText=
+"Robot running in simulation mode. No real trades.";
+}
+
+function stopRobot(){
+running=false;
+document.getElementById("status").innerText="STOPPED";
+document.getElementById("message").innerText=
+"Robot stopped. Simulation only.";
+}
+
+function updateClock(){
+document.getElementById("clock").innerText=
+new Date().toLocaleTimeString();
+}
+
+updateClock();
+setInterval(updateClock,1000);
+</script>
+
+</body>
+</html>

@@ -168,6 +168,31 @@ document.getElementById("clock").innerText=
 }
 updateClock();
 setInterval(updateClock,1000);
+
+const API_KEY = "PASTE_YOUR_TWELVE_DATA_API_KEY_HERE";
+
+async function getForexPrice(symbol = "EUR/USD") {
+  const url = `https://api.twelvedata.com/price?symbol=${encodeURIComponent(symbol)}&apikey=${API_KEY}`;
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (data.price) {
+      document.getElementById("signal").innerText =
+        symbol + " PRICE: " + data.price;
+      document.getElementById("explain").innerText =
+        "Live market data received. Simulation only.";
+    } else {
+      document.getElementById("explain").innerText =
+        "API response: " + (data.message || "Price unavailable");
+    }
+  } catch (error) {
+    document.getElementById("explain").innerText =
+      "Market data connection failed.";
+  }
+}
+
 </script>
 
 </body>

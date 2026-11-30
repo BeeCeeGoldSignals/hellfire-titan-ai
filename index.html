@@ -143,6 +143,10 @@ const API_URL = "https://api.twelvedata.com";
 let running=false;
 const API_KEY = "PASTE_YOUR_API_KEY_HERE";
 function scanMarket(){
+function scanMarket(){
+  connectMarketFeed();
+}
+
 document.getElementById("scanner").innerText="SIMULATION ACTIVE";
 document.getElementById("signal").innerText="NO LIVE SIGNAL";
 document.getElementById("explain").innerText=

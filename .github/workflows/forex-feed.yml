@@ -1,1 +1,78 @@
 
+name: HELLFIRE TITAN AI Forex Feed
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-forex:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Forex prices
+        env:
+          API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+          import urllib.parse
+          from datetime import datetime, timezone
+
+          api_key = os.environ["API_KEY"]
+          symbols = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD"]
+
+          results = {
+              "updated": datetime.now(timezone.utc).isoformat(),
+              "mode": "SIMULATION",
+              "prices": {}
+          }
+
+          for symbol in symbols:
+              params = urllib.parse.urlencode({
+                  "symbol": symbol,
+                  "apikey": api_key
+              })
+              url = "https://api.twelvedata.com/price?" + params
+
+              try:
+                  with urllib.request.urlopen(url, timeout=20) as response:
+                      data = json.loads(response.read())
+
+                  if "price" in data:
+                      results["prices"][symbol] = float(data["price"])
+                  else:
+                      results["prices"][symbol] = {
+                          "error": data.get("message", "Price unavailable")
+                      }
+              except Exception as error:
+                  results["prices"][symbol] = {"error": str(error)}
+
+          with open("forex-feed.json", "w") as file:
+              json.dump(results, file, indent=2)
+
+          print(json.dumps(results, indent=2))
+          PY
+
+      - name: Save Forex feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forex-feed.json
+          git diff --cached --quiet || git commit -m "Update Forex feed"
+          git push
+

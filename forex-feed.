@@ -1,0 +1,82 @@
+
+name: HELLFIRE TITAN AI Forex Feed
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-forex:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Forex prices
+        env:
+          API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+          import urllib.parse
+          from datetime import datetime, timezone
+          import time
+
+          pairs = [
+              "EUR/USD",
+              "GBP/USD",
+              "USD/JPY",
+              "AUD/USD",
+              "USD/CAD"
+          ]
+
+          results = {}
+
+          for pair in pairs:
+              params = urllib.parse.urlencode({
+                  "symbol": pair,
+                  "apikey": os.environ["API_KEY"]
+              })
+
+              url = "https://api.twelvedata.com/price?" + params
+
+              with urllib.request.urlopen(url) as response:
+                  data = json.loads(response.read())
+
+              if "price" not in data:
+                  raise Exception("API error: " + str(data))
+
+              results[pair] = float(data["price"])
+              time.sleep(8)
+
+          output = {
+              "updated": datetime.now(timezone.utc).isoformat(),
+              "source": "Twelve Data",
+              "prices": results
+          }
+
+          os.makedirs("data", exist_ok=True)
+
+          with open("data/forex.json", "w") as file:
+              json.dump(output, file, indent=2)
+
+          print("Forex feed updated successfully.")
+          PY
+
+      - name: Save Forex data
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: Update HELLFIRE Forex Feed
+          file_pattern: data/forex.json

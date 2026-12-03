@@ -1,10 +1,18 @@
 {
-  "updated": "2026-12-03T11:17:19.387139+00:00",
+  "updated": "2026-12-03T11:17:36.533410+00:00",
   "mode": "SIMULATION",
   "prices": {
-    "EUR/USD": 1.08355,
-    "GBP/USD": 1.2986,
-    "USD/JPY": 160.40685,
-    "AUD/USD": 0.66333
+    "EUR/USD": {
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    "GBP/USD": {
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    "USD/JPY": {
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    "AUD/USD": {
+      "error": "HTTP Error 429: Too Many Requests"
+    }
   }
 }

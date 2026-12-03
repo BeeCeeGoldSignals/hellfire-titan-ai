@@ -17,7 +17,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Get EUR USD Market Data
+      - name: Fetch Forex Prices and History
         env:
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
         run: |
@@ -26,19 +26,23 @@ jobs:
           import json
           import urllib.request
           import urllib.parse
-          import urllib.error
           from datetime import datetime, timezone
 
           key = os.environ.get("TWELVE_DATA_API_KEY", "")
+          symbols = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD"]
           prices = {}
+          errors = {}
 
-          if not key:
-              prices["EUR/USD"] = {"error": "API key missing"}
-          else:
+          for symbol in symbols:
+              if not key:
+                  errors[symbol] = "API key missing"
+                  continue
+
               params = urllib.parse.urlencode({
-                  "symbol": "EUR/USD",
+                  "symbol": symbol,
                   "apikey": key
               })
+
               url = "https://api.twelvedata.com/price?" + params
 
               try:
@@ -47,43 +51,59 @@ jobs:
                       result = json.loads(response.read())
 
                   if "price" in result:
-                      prices["EUR/USD"] = {
-                          "price": result["price"]
-                      }
+                      prices[symbol] = float(result["price"])
                   else:
-                      prices["EUR/USD"] = {
-                          "error": result.get("message", "No valid price")
-                      }
+                      errors[symbol] = result.get(
+                          "message", "Price unavailable"
+                      )
 
-              except urllib.error.HTTPError as error:
-                  prices["EUR/USD"] = {
-                      "error": "HTTP Error " + str(error.code)
-                  }
               except Exception as error:
-                  prices["EUR/USD"] = {
-                      "error": str(error)
-                  }
+                  errors[symbol] = str(error)
+
+          now = datetime.now(timezone.utc).isoformat()
 
           feed = {
-              "updated": datetime.now(timezone.utc).isoformat(),
+              "updated": now,
               "mode": "SIMULATION",
-              "prices": prices
+              "prices": prices,
+              "errors": errors
           }
 
           with open("forex-feed.json", "w") as file:
               json.dump(feed, file, indent=2)
 
-          print("Forex feed file created.")
+          history = []
+
+          if os.path.exists("forex-history.json"):
+              try:
+                  with open("forex-history.json") as file:
+                      history = json.load(file)
+              except Exception:
+                  history = []
+
+          if prices:
+              history.append({
+                  "updated": now,
+                  "prices": prices
+              })
+
+          history = history[-200:]
+
+          with open("forex-history.json", "w") as file:
+              json.dump(history, file, indent=2)
+
           print(json.dumps(feed, indent=2))
+          print("Forex history updated.")
+
           PY
 
       - name: Save Forex Data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add forex-feed.json
+          git add forex-feed.json forex-history.json
           if ! git diff --cached --quiet; then
-            git commit -m "Update Forex feed"
+            git commit -m "Update Forex prices and history"
             git push
           else
             echo "No changes to save"

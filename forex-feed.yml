@@ -4,31 +4,87 @@ name: HELLFIRE TITAN AI Forex Feed
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
 
 jobs:
   forex-feed:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get Forex Market Data
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Get EUR USD Market Data
         env:
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
         run: |
-          if [ -z "$TWELVE_DATA_API_KEY" ]; then
-            echo "API key is missing"
-            exit 1
-          fi
+          python - <<'PY'
+          import os
+          import json
+          import urllib.request
+          import urllib.parse
+          import urllib.error
+          from datetime import datetime, timezone
 
-          curl -sS --fail \
-            "https://api.twelvedata.com/price?symbol=EUR/USD&apikey=${TWELVE_DATA_API_KEY}" \
-            -o forex-data.json
+          key = os.environ.get("TWELVE_DATA_API_KEY", "")
+          prices = {}
 
-          cat forex-data.json
+          if not key:
+              prices["EUR/USD"] = {"error": "API key missing"}
+          else:
+              params = urllib.parse.urlencode({
+                  "symbol": "EUR/USD",
+                  "apikey": key
+              })
+              url = "https://api.twelvedata.com/price?" + params
+
+              try:
+                  req = urllib.request.Request(url)
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      result = json.loads(response.read())
+
+                  if "price" in result:
+                      prices["EUR/USD"] = {
+                          "price": result["price"]
+                      }
+                  else:
+                      prices["EUR/USD"] = {
+                          "error": result.get("message", "No valid price")
+                      }
+
+              except urllib.error.HTTPError as error:
+                  prices["EUR/USD"] = {
+                      "error": "HTTP Error " + str(error.code)
+                  }
+              except Exception as error:
+                  prices["EUR/USD"] = {
+                      "error": str(error)
+                  }
+
+          feed = {
+              "updated": datetime.now(timezone.utc).isoformat(),
+              "mode": "SIMULATION",
+              "prices": prices
+          }
+
+          with open("forex-feed.json", "w") as file:
+              json.dump(feed, file, indent=2)
+
+          print("Forex feed file created.")
+          print(json.dumps(feed, indent=2))
+          PY
 
       - name: Save Forex Data
-        uses: actions/upload-artifact@v4
-        with:
-          name: hellfire-forex-data
-          path: forex-data.json
-
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forex-feed.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Forex feed"
+            git push
+          else
+            echo "No changes to save"
+          fi

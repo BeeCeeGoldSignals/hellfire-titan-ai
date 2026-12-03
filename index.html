@@ -182,6 +182,39 @@ new Date().toLocaleTimeString();
 updateClock();
 setInterval(updateClock,1000);
 
+async function loadForexFeed(){
+  try {
+    const response = await fetch(
+      "./forex-data.json?time=" + Date.now()
+    );
+
+    if (!response.ok) {
+      throw new Error("Feed unavailable");
+    }
+
+    const data = await response.json();
+
+    document.getElementById("scanner").innerText =
+      "FOREX FEED CONNECTED";
+
+    document.getElementById("signal").innerText =
+      "SIMULATION ONLY";
+
+    document.getElementById("message").innerText =
+      "EUR/USD: " + data.prices["EUR/USD"] +
+      " | GBP/USD: " + data.prices["GBP/USD"] +
+      " | USD/JPY: " + data.prices["USD/JPY"] +
+      " | AUD/USD: " + data.prices["AUD/USD"];
+
+  } catch(error) {
+    document.getElementById("message").innerText =
+      "Waiting for Forex feed...";
+  }
+}
+
+loadForexFeed();
+setInterval(loadForexFeed, 60000);
+
 </script>
 
 </body>

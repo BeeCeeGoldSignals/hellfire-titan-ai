@@ -182,10 +182,11 @@ new Date().toLocaleTimeString();
 updateClock();
 setInterval(updateClock,1000);
 
+
 async function loadForexFeed(){
   try {
     const response = await fetch(
-      "./forex-data.json?time=" + Date.now()
+      "./forex-feed.json?t=" + Date.now()
     );
 
     if (!response.ok) {
@@ -195,44 +196,20 @@ async function loadForexFeed(){
     const data = await response.json();
 
     document.getElementById("scanner").innerText =
-      "FOREX FEED CONNECTED";
-
-    document.getElementById("signal").innerText =
-      "SIMULATION ONLY";
-
-    document.getElementById("message").innerText =
-      "EUR/USD: " + data.prices["EUR/USD"] +
-      " | GBP/USD: " + data.prices["GBP/USD"] +
-      " | USD/JPY: " + data.prices["USD/JPY"] +
-      " | AUD/USD: " + data.prices["AUD/USD"];
-
-  } catch(error) {
-    document.getElementById("message").innerText =
-      "Waiting for Forex feed...";
-  }
-}
-
-loadForexFeed();
-setInterval(loadForexFeed, 60000);
-async function loadForexFeed(){
-  try {
-    const response = await fetch("forex-feed.json?t=" + Date.now());
-    if (!response.ok) throw new Error("Feed unavailable");
-
-    const data = await response.json();
-
-    document.getElementById("message").innerText =
-      "FOREX FEED CONNECTED • " + data.updated;
+      "LIVE FOREX DATA RECEIVED • SIMULATION ONLY";
 
     document.getElementById("signal").innerText =
       Object.entries(data.prices)
       .map(([pair, price]) => pair + ": " + price)
       .join(" | ");
 
-    document.getElementById("scanner").innerText =
-      "LIVE FOREX DATA RECEIVED • SIMULATION ONLY";
+    document.getElementById("message").innerText =
+      "FOREX FEED CONNECTED • " + data.updated;
 
   } catch(error) {
+    document.getElementById("scanner").innerText =
+      "WAITING FOR FOREX FEED";
+
     document.getElementById("message").innerText =
       "Forex feed unavailable. Retrying...";
   }
@@ -240,6 +217,7 @@ async function loadForexFeed(){
 
 loadForexFeed();
 setInterval(loadForexFeed, 60000);
+
 </script>
 
 </body>

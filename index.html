@@ -214,7 +214,37 @@ async function loadForexFeed(){
 
 loadForexFeed();
 setInterval(loadForexFeed, 60000);
+async function loadForexFeed(){
+  try {
+    const response = await fetch(
+      "./forex-feed.json?t=" + Date.now()
+    );
 
+    if (!response.ok) {
+      throw new Error("Feed unavailable");
+    }
+
+    const data = await response.json();
+
+    document.getElementById("scanner").innerText =
+      "LIVE FOREX DATA RECEIVED • SIMULATION ONLY";
+
+    document.getElementById("signal").innerText =
+      Object.entries(data.prices)
+      .map(([pair, price]) => pair + ": " + price)
+      .join(" | ");
+
+    document.getElementById("message").innerText =
+      "Forex feed received successfully. Simulation only.";
+
+  } catch(error) {
+    document.getElementById("scanner").innerText =
+      "FEED CONNECTION ERROR";
+
+    document.getElementById("message").innerText =
+      "Check forex-feed.json.";
+  }
+}
 </script>
 
 </body>

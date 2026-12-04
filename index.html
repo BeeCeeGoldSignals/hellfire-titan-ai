@@ -212,6 +212,39 @@ async function loadForexFeed(){
   }
 }
 
+function analyzeForex(){
+  const signal = document.getElementById("signal");
+  const message = document.getElementById("message");
+
+  if(!signal || !message) return;
+
+  const prices = signal.innerText.match(
+    /(?:EUR\/USD|GBP\/USD|USD\/JPY|AUD\/USD):\s*[\d.]+/g
+  );
+
+  if(!prices || prices.length === 0){
+    message.innerText = "WAITING FOR MARKET PRICES";
+    return;
+  }
+
+  const priceData = prices.map(item => {
+    const parts = item.split(":");
+    return {
+      pair: parts[0].trim(),
+      price: Number(parts[1].trim())
+    };
+  });
+
+  const results = priceData.map(item => {
+    return item.pair + " | PRICE: " +
+      item.price + " | WAIT";
+  });
+
+  message.innerText =
+    "HELLFIRE INTELLIGENCE ACTIVE • SIMULATION ONLY\n" +
+    results.join("\n");
+}
+
 </script>
 
 </body>

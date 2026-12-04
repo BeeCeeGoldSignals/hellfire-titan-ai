@@ -154,10 +154,7 @@ SIMULATION ONLY • NO LIVE EXECUTION
 let running=false;
 
 function scanMarket(){
-document.getElementById("scanner").innerText="SCANNER READY";
-document.getElementById("signal").innerText="NO LIVE SIGNAL";
-document.getElementById("message").innerText=
-"Scanner interface ready. Market feed not connected.";
+loadForexFeed();
 }
 
 function startRobot(){

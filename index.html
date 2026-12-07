@@ -307,10 +307,11 @@ updateClock();
 setInterval(updateClock,1000);
 
 
+
 async function loadForexFeed(){
   try {
     const response = await fetch(
-      "./forex-feed.json?t=" + Date.now()
+      "https://hellfire-titan-forex.lerefoloseth8.workers.dev/"
     );
 
     if (!response.ok) {
@@ -320,15 +321,13 @@ async function loadForexFeed(){
     const data = await response.json();
 
     document.getElementById("scanner").innerText =
-      "LIVE FOREX DATA RECEIVED • SIMULATION ONLY";
+      "MARKET DATA RECEIVED • SIMULATION ONLY";
 
     document.getElementById("signal").innerText =
-      Object.entries(data.prices)
-      .map(([pair, price]) => pair + ": " + price)
-      .join(" | ");
+      data.symbol + ": " + data.price;
 
     document.getElementById("message").innerText =
-      "FOREX FEED CONNECTED • " + data.updated;
+      "CLOUDFLARE FEED CONNECTED";
 
   } catch(error) {
     document.getElementById("scanner").innerText =
@@ -338,6 +337,7 @@ async function loadForexFeed(){
       "Forex feed unavailable. Retrying...";
   }
 }
+
 
 function analyzeForex(){
   const signal = document.getElementById("signal");

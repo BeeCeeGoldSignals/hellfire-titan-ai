@@ -1,18 +1,10 @@
 {
-  "updated": "2026-12-10T05:39:58.646804+00:00",
+  "updated": "2026-12-10T07:49:03.402225+00:00",
   "mode": "SIMULATION",
   "prices": {
-    "EUR/USD": {
-      "error": "HTTP Error 500: Internal Server Error"
-    },
-    "GBP/USD": {
-      "error": "HTTP Error 500: Internal Server Error"
-    },
-    "USD/JPY": {
-      "error": "The read operation timed out"
-    },
-    "AUD/USD": {
-      "error": "HTTP Error 500: Internal Server Error"
-    }
+    "EUR/USD": 1.08736,
+    "GBP/USD": 1.30348,
+    "USD/JPY": 161.07749,
+    "AUD/USD": 0.65812
   }
 }
